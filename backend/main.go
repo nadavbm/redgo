@@ -1,13 +1,18 @@
 package main
 
 import (
-	"fmt"
 	"time"
+
+	"github.com/nadavbm/redgo/backend/logger"
+	"github.com/nadavbm/redgo/backend/rds"
 )
 
 func main() {
+	logger := logger.New()
+	broker := rds.NewBroker()
 	for {
-		fmt.Println("I'm backend")
-		time.Sleep(30 * time.Second)
+		logger.Info("Read from stream with xread")
+		broker.ReadFromStream()
+		time.Sleep(300 * time.Millisecond)
 	}
 }

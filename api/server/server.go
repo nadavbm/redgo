@@ -5,6 +5,7 @@ import (
 
 	"github.com/gorilla/mux"
 	"github.com/nadavbm/redgo/api/logger"
+	"github.com/nadavbm/redgo/api/rds"
 	"github.com/nadavbm/redgo/api/wire"
 )
 
@@ -12,6 +13,7 @@ type Server struct {
 	Logger     *logger.Log
 	HTTPServer *http.Server
 	Mux        *http.ServeMux
+	Broker     *rds.Broker
 	Respoder   wire.Responder
 }
 
@@ -21,6 +23,7 @@ func New(logger *logger.Log, address string) *Server {
 	}
 	server := &Server{
 		Logger:   logger,
+		Broker:   rds.NewBroker(),
 		Respoder: responder,
 	}
 	router := server.getRouter()
@@ -47,6 +50,7 @@ func (s *Server) getRouter() *mux.Router {
 	router.MethodNotAllowedHandler = methodNotAllowed
 
 	//router.HandleFunc("/something", s.getSomething()).Methods("GET")
+	router.HandleFunc("/shoes", s.postShoes()).Methods("POST")
 	return router
 }
 
