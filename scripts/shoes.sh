@@ -1,0 +1,1 @@
+curl -X POST http://localhost:8080/shoes -d '{ "name": "nike", "size": 38,  "price": 76.65, "country": "US" }'
