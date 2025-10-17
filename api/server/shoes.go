@@ -7,6 +7,7 @@ import (
 	"github.com/google/uuid"
 )
 
+// postShoes add new shoes to redis via stream, save to db and return client http response
 func (s *Server) postShoes() func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
 		s.Logger.Info("Server go request" + " method: " + r.Method + " uri: " + r.RequestURI)
