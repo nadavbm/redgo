@@ -14,29 +14,49 @@ type broker struct {
 	logger        *logger.Log
 	client        *redis.Client
 	requestsGroup string
+	responseGroup string
 }
 
 type Broker interface {
-	AppendToStream()
+	AddToStream(data map[string]interface{}) error
+	ReadFromStream()
 }
 
 func NewBroker() *broker {
 	client := redis.NewClient(&redis.Options{
-		Addr:     "localhost:6379",
-		Password: "", // No password set
-		DB:       0,  // Use default DB
-		Protocol: 2,  // Connection protocol
+		Addr:     "redis:6379",
+		Password: "mypassword", // No password set
+		DB:       0,            // Use default DB
+		Protocol: 2,            // Connection protocol
 	})
 	b := &broker{
 		ctx:           context.TODO(),
 		logger:        logger.New(),
 		client:        client,
 		requestsGroup: "requests:shoes",
+		responseGroup: "responses:shoes",
 	}
 	return b
 }
 
-func (b *broker) ReadFromStream() {
+func (b *broker) AddToStream(data map[string]interface{}) error {
+	args := &redis.XAddArgs{
+		Stream: b.responseGroup,
+		MaxLen: 1000,
+		Approx: true,
+		Values: data,
+	}
+	id, err := b.client.XAdd(b.ctx, args).Result()
+	if err != nil {
+		err = fmt.Errorf("XAdd failed: %v", err)
+		return err
+	}
+
+	b.logger.Info(fmt.Sprintf("Written to stream with ID: %s and product id %s", id, data["uuid"]))
+	return nil
+}
+
+func (b *broker) ReadFromStream() map[string]interface{} {
 	ctx := context.TODO()
 	client := redis.NewClient(&redis.Options{
 		Addr:     "redis:6379",
@@ -55,7 +75,9 @@ func (b *broker) ReadFromStream() {
 
 		for _, stream := range streams {
 			for _, msg := range stream.Messages {
-				fmt.Printf("ID: %s, Values: %v\n", msg.ID, msg.Values)
+				id := msg.Values["uuid"]
+				b.logger.Info(fmt.Sprintf("read from stream message with id %s and uuid %s, message %v", msg.ID, id.(string), msg.Values))
+				return msg.Values
 			}
 		}
 	}

@@ -26,6 +26,7 @@ func New(logger *logger.Log, address string) *Server {
 		Broker:   rds.NewBroker(),
 		Respoder: responder,
 	}
+	server.Broker.InitBroker()
 	router := server.getRouter()
 	server.Mux = http.NewServeMux()
 	server.Mux.Handle("/", router)
