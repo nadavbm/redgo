@@ -17,6 +17,7 @@ type Server struct {
 	Respoder   wire.Responder
 }
 
+// New creates an instance of Server
 func New(logger *logger.Log, address string) *Server {
 	responder := wire.Respond{
 		Logger: logger,
@@ -36,6 +37,7 @@ func New(logger *logger.Log, address string) *Server {
 	return server
 }
 
+// Run servers
 func (s *Server) Run() error {
 	s.Logger.Info("Start server in port 8080")
 	if err := s.HTTPServer.ListenAndServe(); err != nil {
@@ -44,6 +46,7 @@ func (s *Server) Run() error {
 	return nil
 }
 
+// getRouter get mux router
 func (s *Server) getRouter() *mux.Router {
 	router := mux.NewRouter()
 	router.NotFoundHandler = notFound
