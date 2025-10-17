@@ -55,20 +55,14 @@ func (b *broker) AddToStream(data map[string]interface{}) error {
 		return err
 	}
 
-	b.logger.Info(fmt.Sprintf("Written to stream with ID: %s and product id %s", id, data["uuid"]))
+	b.logger.Info(fmt.Sprintf("add to stream %s, %s, %s", id, data["uuid"], data["name"]))
 	return nil
 }
 
 // ReadFromStream wait for new messages in stream
 func (b *broker) ReadFromStream() map[string]interface{} {
-	ctx := context.TODO()
-	client := redis.NewClient(&redis.Options{
-		Addr:     "redis:6379",
-		Password: "mypassword", // No password set
-	})
-
 	for {
-		streams, err := client.XRead(ctx, &redis.XReadArgs{
+		streams, err := b.client.XRead(b.ctx, &redis.XReadArgs{
 			Streams: []string{b.reqStream, "$"},
 			Block:   0,
 			Count:   1,
@@ -80,7 +74,7 @@ func (b *broker) ReadFromStream() map[string]interface{} {
 		for _, stream := range streams {
 			for _, msg := range stream.Messages {
 				id := msg.Values["uuid"]
-				b.logger.Info(fmt.Sprintf("read from stream message with id %s and uuid %s, product name %v", msg.ID, id.(string), msg.Values["name"]))
+				b.logger.Info(fmt.Sprintf("read from stream message %s, %s, %v", msg.ID, id.(string), msg.Values["name"]))
 				return msg.Values
 			}
 		}

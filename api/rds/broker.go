@@ -73,7 +73,7 @@ func (b *Broker) ReadFromStream(uUid string) (map[string]interface{}, error) {
 			for _, msg := range stream.Messages {
 				if checkProductUuid(uUid, msg.Values) {
 					id := msg.Values["uuid"]
-					b.logger.Info(fmt.Sprintf("read from stream message with id %s and uuid %s, message %v", msg.ID, id.(string), msg.Values))
+					b.logger.Info(fmt.Sprintf("read from stream message %s, %s, %v", msg.ID, id.(string), msg.Values["name"].(string)))
 					return msg.Values, nil
 				}
 			}
